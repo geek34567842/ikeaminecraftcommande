@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IKE'AH – Boutique Minecraft</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --theme: #5D9E41;
+      --beige: #F5EFE6;
+      --beige2: #EDE4D7;
+      --text: #1A1A2E;
+      --card-bg: rgba(255,255,255,0.92);
+      --shadow: 0 4px 20px rgba(0,0,0,0.10);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100vh; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--beige);
+      color: var(--text);
+    }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(245,239,230,0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(0,0,0,0.07);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(11px, 2.2vw, 18px);
+      color: var(--theme);
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.12);
+      transition: color 0.35s;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .logo-sub { font-size: 0.55em; color: rgba(0,0,0,0.45); display: block; }
+    .header-right { margin-left: auto; display: flex; gap: 10px; }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px;
+      border: none; border-radius: 10px; padding: 10px 18px; cursor: pointer;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary {
+      background: var(--theme); color: white;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.22);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.22); }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.22); }
+    .btn-dark { background: #1A1A2E; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+    .btn-dark:hover { transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border: 2px solid rgba(0,0,0,0.13);
+    }
+    .btn-ghost:hover { background: rgba(0,0,0,0.05); }
+
+    /* THEME TABS */
+    .theme-tabs {
+      display: flex; overflow-x: auto; scrollbar-width: none;
+      background: rgba(0,0,0,0.04);
+      border-bottom: 2px solid rgba(0,0,0,0.07);
+    }
+    .theme-tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      font-family: 'Press Start 2P', monospace; font-size: 8.5px;
+      padding: 13px 18px; border: none; background: transparent;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+      color: rgba(0,0,0,0.42); display: flex; align-items: center; gap: 8px;
+    }
+    .tab:hover { background: rgba(0,0,0,0.04); color: var(--text); }
+    .tab.active { color: var(--text); border-bottom-color: var(--theme); background: rgba(255,255,255,0.55); }
+    .tab-icon { font-size: 16px; }
+
+    /* THEME HERO */
+    .theme-hero {
+      max-width: 1200px; margin: 0 auto;
+      padding: 26px 20px 10px;
+    }
+    .theme-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(13px, 2.5vw, 20px);
+      color: var(--theme); transition: color 0.35s;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+      margin-bottom: 8px;
+    }
+    .theme-desc { font-size: 14px; color: rgba(0,0,0,0.55); font-weight: 700; }
+
+    /* CATALOG */
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      padding: 16px 20px 120px;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(0,0,0,0.06);
+      overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0,0,0,0.13); }
+
+    .card-img {
+      height: 120px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #f8f8f8, #eeeee8);
+      position: relative;
+    }
+    .card-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: var(--theme); opacity: 0.04; transition: opacity 0.35s;
+    }
+    .card-img img {
+      width: 72px; height: 72px;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.18));
+      transition: transform 0.2s; position: relative; z-index: 1;
+    }
+    .card:hover .card-img img { transform: scale(1.12) rotate(-2deg); }
+
+    .placeholder-img {
+      width: 72px; height: 72px;
+      background: rgba(0,0,0,0.06); border-radius: 10px;
+      display: grid; place-items: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px; color: rgba(0,0,0,0.28);
+      text-align: center; padding: 8px; line-height: 1.7;
+      position: relative; z-index: 1;
+    }
+
+    .card-body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; }
+    .item-name { font-weight: 900; font-size: 14px; margin-bottom: 5px; line-height: 1.3; }
+
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .price-unit {
+      font-family: 'Press Start 2P', monospace; font-size: 10px;
+      color: var(--theme); transition: color 0.35s;
+    }
+    .price-lot { font-size: 10px; color: rgba(0,0,0,0.45); font-weight: 700; font-style: italic; }
+    .price-na { font-size: 11px; color: rgba(0,0,0,0.35); font-weight: 800; }
+
+    .qty-row { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+    .qty-input {
+      width: 58px; padding: 8px 8px;
+      border: 2px solid rgba(0,0,0,0.1); border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px;
+      background: white; text-align: center;
+    }
+    .qty-input:focus { outline: none; border-color: var(--theme); }
+    .add-btn { flex: 1; padding: 8px 10px; font-size: 12px; }
+
+    /* FAB */
+    .cart-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 200;
+      width: 62px; height: 62px; border-radius: 50%;
+      border: none; cursor: pointer;
+      background: #1A1A2E; color: white; font-size: 24px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.38);
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .cart-fab:hover { transform: scale(1.1); }
+    .cart-fab:active { transform: scale(0.95); }
+    .cart-badge {
+      position: absolute; top: -5px; right: -5px;
+      background: #CC0000; color: white;
+      font-family: 'Press Start 2P', monospace; font-size: 8px;
+      padding: 3px 6px; border-radius: 999px; min-width: 22px; text-align: center;
+    }
+
+    /* DIALOG */
+    dialog {
+      border: none; border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.28);
+      padding: 0; max-width: 580px; width: 94vw;
+      max-height: 90vh; overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); }
+    .dlg-inner { padding: 26px; }
+    .dlg-title {
+      font-family: 'Press Start 2P', monospace; font-size: 13px;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .field { display: grid; gap: 6px; margin-bottom: 16px; }
+    .field label { font-weight: 900; font-size: 13px; }
+    .field input {
+      padding: 12px 14px; border: 2px solid rgba(0,0,0,0.12);
+      border-radius: 10px; font-family: 'Nunito', sans-serif;
+      font-size: 15px; font-weight: 700;
+    }
+    .field input:focus { outline: none; border-color: var(--theme); }
+
+    .cart-scroll {
+      max-height: 40vh; overflow-y: auto;
+      border: 2px solid rgba(0,0,0,0.06); border-radius: 10px;
+    }
+    .cart-table { width: 100%; border-collapse: collapse; }
+    .cart-table th {
+      text-align: left; padding: 10px 10px;
+      font-size: 10px; font-weight: 900;
+      color: rgba(0,0,0,0.38); text-transform: uppercase;
+      border-bottom: 2px solid rgba(0,0,0,0.07); background: rgba(0,0,0,0.02);
+      position: sticky; top: 0;
+    }
+    .cart-table td { padding: 10px; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; }
+    .cart-table tfoot td { font-weight: 900; font-size: 15px; padding-top: 14px; }
+
+    .total-row {
+      font-family: 'Press Start 2P', monospace; font-size: 11px;
+      padding: 14px 0 0; display: flex; justify-content: flex-end; gap: 12px; align-items: center;
+    }
+    .total-val { color: var(--theme); font-size: 14px; transition: color 0.35s; }
+
+    .dlg-footer { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .dlg-footer .btn { flex: 1; justify-content: center; }
+
+    .notice {
+      font-size: 11.5px; color: rgba(0,0,0,0.42);
+      margin-top: 12px; font-weight: 600; line-height: 1.6;
+    }
+
+    .remove-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 17px; padding: 4px 6px; border-radius: 6px;
+      transition: background 0.15s; color: #CC0000; line-height: 1;
+    }
+    .remove-btn:hover { background: rgba(204,0,0,0.08); }
+
+    .empty-cart { text-align: center; padding: 36px; color: rgba(0,0,0,0.3); }
+    .empty-cart .icon { font-size: 44px; margin-bottom: 10px; }
+    .empty-cart p { font-weight: 800; font-size: 14px; }
+
+    /* THEME COLORS */
+    body.t-overworld  { --theme: #5D9E41; }
+    body.t-underworld { --theme: #4B7BBA; }
+    body.t-nether     { --theme: #CC3300; }
+    body.t-color      { --theme: #C84FC8; }
+    body.t-redstone   { --theme: #CC0000; }
+
+    @media (max-width: 500px) {
+      .catalog { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+      .card-img { height: 100px; }
+      .card-img img { width: 60px; height: 60px; }
+    }
+  </style>
+</head>
+<body class="t-overworld">
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      IKE'AH
+      <span class="logo-sub">Boutique Minecraft</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-dark" id="open-cart">🛒 Panier</button>
+    </div>
+  </div>
+
+  <div class="theme-tabs" id="theme-tabs">
+    <button class="tab active" data-theme="overworld"><span class="tab-icon">🌿</span> Overworld</button>
+    <button class="tab" data-theme="underworld"><span class="tab-icon">⛏️</span> Underworld</button>
+    <button class="tab" data-theme="nether"><span class="tab-icon">🔥</span> Nether</button>
+    <button class="tab" data-theme="color"><span class="tab-icon">🎨</span> Coloré</button>
+    <button class="tab" data-theme="redstone"><span class="tab-icon">⚡</span> Redstone</button>
+  </div>
+</header>
+
+<div class="theme-hero">
+  <div class="theme-title" id="theme-title">🌿 Overworld</div>
+  <div class="theme-desc" id="theme-desc">Blocs de construction de surface, bois et crafts de l'Overworld</div>
+</div>
+
+<main class="catalog" id="catalog"></main>
+
+<button class="cart-fab" id="cart-fab">
+  🛒
+  <span class="cart-badge" id="cart-count">0</span>
+</button>
+
+<dialog id="dlg-cart">
+  <div class="dlg-inner">
+    <div class="dlg-title">🛒 Votre Panier <button onclick="document.getElementById('dlg-cart').close()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:22px;line-height:1;color:rgba(0,0,0,0.35);transition:color 0.15s;" onmouseover="this.style.color='#CC0000'" onmouseout="this.style.color='rgba(0,0,0,0.35)'">✕</button></div>
+    <div class="field">
+      <label for="pseudo">👤 Pseudo Minecraft</label>
+      <input id="pseudo" placeholder="Ex: Steve42" autocomplete="off" />
+    </div>
+    <div class="cart-scroll" id="cart-content-wrap">
+      <div id="cart-content"></div>
+    </div>
+    <div class="total-row" id="total-row" style="display:none">
+      Total : <span class="total-val" id="cart-total">0€</span>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn btn-ghost" id="close-cart">Fermer</button>
+      <button class="btn btn-primary" id="send-order">📨 Envoyer dans Discord</button>
+    </div>
+    <div class="notice">
+      📡 La commande est envoyée via webhook dans votre salon Discord <em>#commandes-ikeah</em>.<br>
+      💰 Les prix sont en monnaie fictive du serveur, pas des euros réels.
+    </div>
+  </div>
+</dialog>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1414173352146239528/MFlu2s0KVlVCuTDJ4efUhbBWp65U5S2V6qKlY6XOwJsslQmCm4z5KDBP2LVAITs1wwZ8";
+
+const BASE = "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/";
+const B = p => BASE + "block/" + p;
+const I = p => BASE + "item/" + p;
+
+// ============================================================
+// CATALOGUE COMPLET PAR THÈME
+// ============================================================
+const THEMES_DATA = {
+  overworld: {
+    label: "🌿 Overworld",
+    desc: "Blocs de construction de surface, bois et crafts de l'Overworld",
+    items: [
+      // === BOIS ===
+      { name: "Bûche de chêne",       unit: 3,  lot: "15€ les 6",  img: B("oak_log.png") },
+      { name: "Planches de chêne",    unit: 2,  lot: "10€ les 6",  img: B("oak_planks.png") },
+      { name: "Bûche de bouleau",     unit: 3,  lot: "15€ les 6",  img: B("birch_log.png") },
+      { name: "Planches de bouleau",  unit: 2,  lot: "10€ les 6",  img: B("birch_planks.png") },
+      { name: "Bûche de sapin",       unit: 3,  lot: "15€ les 6",  img: B("spruce_log.png") },
+      { name: "Planches de sapin",    unit: 2,  lot: "10€ les 6",  img: B("spruce_planks.png") },
+      { name: "Bûche de jungle",      unit: 5,  lot: "25€ les 6",  img: B("jungle_log.png") },
+      { name: "Planches de jungle",   unit: 3,  lot: "15€ les 6",  img: B("jungle_planks.png") },
+      { name: "Bûche d'acacia",       unit: 4,  lot: "20€ les 6",  img: B("acacia_log.png") },
+      { name: "Planches d'acacia",    unit: 2,  lot: "10€ les 6",  img: B("acacia_planks.png") },
+      { name: "Bûche de chêne noir",  unit: 4,  lot: "20€ les 6",  img: B("dark_oak_log.png") },
+      { name: "Planches chêne noir",  unit: 2,  lot: "10€ les 6",  img: B("dark_oak_planks.png") },
+      // === BLOCS SURFACE ===
+      { name: "Pierre",               unit: 1,  lot: "5€ les 6",   img: B("stone.png") },
+      { name: "Cobblestone",          unit: 1,  lot: "5€ les 6",   img: B("cobblestone.png") },
+      { name: "Pierre lisse",         unit: 3,  lot: "15€ les 6",  img: B("smooth_stone.png") },
+      { name: "Pierre taillée",       unit: 20, lot: null,          img: B("stone_bricks.png") },
+      { name: "Pierre sculptée",      unit: 30, lot: null,          img: B("chiseled_stone_bricks.png") },
+      { name: "Sable",                unit: 2,  lot: "10€ les 6",  img: B("sand.png") },
+      { name: "Gravier",              unit: 1,  lot: "5€ les 6",   img: B("gravel.png") },
+      { name: "Terre",                unit: 1,  lot: "5€ les 6",   img: B("dirt.png") },
+      { name: "Herbe",                unit: 2,  lot: "10€ les 6",  img: B("grass_block_top.png") },
+      { name: "Gazon",                unit: 1,  lot: "5€ les 6",   img: B("moss_block.png") },
+      { name: "Brique",               unit: 30, lot: null,          img: B("bricks.png") },
+      { name: "Vitre",                unit: 15, lot: "75€ les 6",  img: B("glass.png") },
+      { name: "Sable des âmes",       unit: 50, lot: null,          img: B("sand.png") },
+      // === CRAFTS / MEUBLES ===
+      { name: "Table de craft",       unit: 10, lot: null,          img: B("crafting_table_top.png") },
+      { name: "Four",                 unit: 15, lot: null,          img: B("furnace_front.png") },
+      { name: "Coffre",               unit: 20, lot: null,          img: B("chest_front.png") },
+      { name: "Bibliothèque",         unit: 15, lot: "75€ les 6",  img: B("bookshelf.png") },
+      { name: "Échelle",              unit: 2,  lot: "10€ les 6",  img: B("ladder.png") },
+      { name: "Jukebox",              unit: 150,lot: "+ 1 CD offert",img: B("jukebox_top.png") },
+      { name: "Barrière chêne",       unit: 5,  lot: "6 = 25€",    img: B("oak_fence.png") },
+      { name: "Portillon chêne",      unit: 5,  lot: "25€ les 6",  img: B("oak_fence_gate.png") },
+      { name: "Porte en bois",        unit: 10, lot: "50€ les 6",  img: B("oak_door_top.png") },
+      { name: "Trappe en bois",       unit: 8,  lot: "40€ les 6",  img: B("oak_trapdoor.png") },
+      { name: "Dalle de pierre",      unit: 2,  lot: "10€ les 6",  img: B("stone_slab.png") },
+      { name: "Escalier de chêne",    unit: 3,  lot: "15€ les 6",  img: B("oak_planks.png") },
+      { name: "Mur de pierre",        unit: 15, lot: null,          img: B("cobblestone_wall.png") },
+      { name: "Lampe de mer",         unit: 15, lot: "75€ les 6",  img: B("sea_lantern.png") },
+      { name: "Prismarine",           unit: 30, lot: null,          img: B("prismarine.png") },
+      { name: "Prismarine taillée",   unit: 20, lot: null,          img: B("prismarine_bricks.png") },
+      { name: "Prismarine sombre",    unit: 30, lot: null,          img: B("dark_prismarine.png") },
+    ]
+  },
+
+  underworld: {
+    label: "⛏️ Underworld",
+    desc: "Tout ce qu'on trouve dans les grottes + crafts associés (hors armures et armes)",
+    items: [
+      // === MINERAIS & BRUTS ===
+      { name: "Charbon",              unit: 1,  lot: "5€ les 6",   img: I("coal.png") },
+      { name: "Fer en lingot",        unit: 5,  lot: "25€ les 6",  img: I("iron_ingot.png") },
+      { name: "Or en lingot",         unit: 20, lot: "100€ les 6", img: I("gold_ingot.png") },
+      { name: "Diamant",              unit: 100,lot: "500€ les 6", img: I("diamond.png") },
+      { name: "Émeraude",             unit: 80, lot: "400€ les 6", img: I("emerald.png") },
+      { name: "Lapis-lazuli",         unit: 10, lot: "50€ les 6",  img: I("lapis_lazuli.png") },
+      { name: "Redstone (poudre)",    unit: 1,  lot: "5€ les 6",   img: I("redstone.png") },
+      { name: "Quartz",               unit: 15, lot: "75€ les 6",  img: I("quartz.png") },
+      { name: "Améthyste",            unit: 25, lot: null,          img: I("amethyst_shard.png") },
+      // === BLOCS GROTTE ===
+      { name: "Ardoise",              unit: 2,  lot: "10€ les 6",  img: B("deepslate.png") },
+      { name: "Ardoise taillée",      unit: 5,  lot: "25€ les 6",  img: B("deepslate_bricks.png") },
+      { name: "Ardoise polie",        unit: 4,  lot: "20€ les 6",  img: B("polished_deepslate.png") },
+      { name: "Bloc d'ardoise cob.",  unit: 3,  lot: "15€ les 6",  img: B("cobbled_deepslate.png") },
+      { name: "Calcite",              unit: 5,  lot: "25€ les 6",  img: B("calcite.png") },
+      { name: "Tuf",                  unit: 3,  lot: "15€ les 6",  img: B("tuff.png") },
+      { name: "Bloc d'améthyste",     unit: 30, lot: null,          img: B("amethyst_block.png") },
+      { name: "Bloc de budding",      unit: null,lot: "Contactez un admin", img: B("budding_amethyst.png") },
+      { name: "Minerai de fer",       unit: 8,  lot: "40€ les 6",  img: B("iron_ore.png") },
+      { name: "Minerai d'or",         unit: 25, lot: "125€ les 6", img: B("gold_ore.png") },
+      { name: "Minerai de diamant",   unit: 120,lot: null,          img: B("diamond_ore.png") },
+      { name: "Minerai de charbon",   unit: 3,  lot: "15€ les 6",  img: B("coal_ore.png") },
+      { name: "Minerai de lapis",     unit: 15, lot: null,          img: B("lapis_ore.png") },
+      { name: "Bloc de fer",          unit: 40, lot: "200€ les 6", img: B("iron_block.png") },
+      { name: "Bloc d'or",            unit: 150,lot: null,          img: B("gold_block.png") },
+      { name: "Bloc de diamant",      unit: 800,lot: null,          img: B("diamond_block.png") },
+      { name: "Obsidienne",           unit: 200,lot: "1000€ les 6",img: B("obsidian.png") },
+      // === CRAFTS GROTTE ===
+      { name: "Hopper",               unit: 50, lot: "90€ les 2",  img: B("hopper_top.png") },
+      { name: "Enclume",              unit: 80, lot: null,          img: B("anvil.png") },
+      { name: "Table d'enchant.",     unit: 200,lot: null,          img: B("enchanting_table_top.png") },
+      { name: "Four de fusion",       unit: 100,lot: null,          img: B("blast_furnace_front.png") },
+      { name: "Fumoir",               unit: 60, lot: null,          img: B("smoker_front_on.png") },
+      { name: "Porte en fer",         unit: 20, lot: "100€ les 6", img: B("iron_door_top.png") },
+      { name: "Trappe en fer",        unit: 15, lot: "75€ les 6",  img: B("iron_trapdoor.png") },
+      { name: "Dalle d'ardoise",      unit: 3,  lot: "15€ les 6",  img: B("deepslate_bricks.png") },
+    ]
+  },
+
+  nether: {
+    label: "🔥 Nether",
+    desc: "Tous les blocs de construction du Nether",
+    items: [
+      { name: "Netherrack",           unit: 1,  lot: "5€ les 6",   img: B("netherrack.png") },
+      { name: "Quartz du Nether",     unit: 15, lot: "75€ les 6",  img: B("nether_quartz_ore.png") },
+      { name: "Bloc de quartz",       unit: 40, lot: null,          img: B("quartz_block_side.png") },
+      { name: "Quartz lisse",         unit: 50, lot: null,          img: B("smooth_quartz.png") },
+      { name: "Pilier de quartz",     unit: 45, lot: null,          img: B("quartz_pillar.png") },
+      { name: "Quartz taillé",        unit: 55, lot: null,          img: B("chiseled_quartz_block.png") },
+      { name: "Sable des âmes",       unit: 10, lot: "50€ les 6",  img: B("soul_sand.png") },
+      { name: "Terre des âmes",       unit: 8,  lot: "40€ les 6",  img: B("soul_soil.png") },
+      { name: "Basalte",              unit: 5,  lot: "25€ les 6",  img: B("basalt_side.png") },
+      { name: "Basalte poli",         unit: 10, lot: "50€ les 6",  img: B("polished_basalt_side.png") },
+      { name: "Bloc de Blackstone",   unit: 5,  lot: "25€ les 6",  img: B("blackstone.png") },
+      { name: "Blackstone poli",      unit: 10, lot: "50€ les 6",  img: B("polished_blackstone.png") },
+      { name: "Blackstone taillé",    unit: 15, lot: null,          img: B("chiseled_polished_blackstone.png") },
+      { name: "Briques de Blackst.",  unit: 12, lot: "60€ les 6",  img: B("polished_blackstone_bricks.png") },
+      { name: "Briques du Nether",    unit: 20, lot: "100€ les 6", img: B("nether_bricks.png") },
+      { name: "Briques rouge Nether", unit: 25, lot: null,          img: B("red_nether_bricks.png") },
+      { name: "Or du Nether (minerai)",unit:30, lot: null,          img: B("nether_gold_ore.png") },
+      { name: "Ancienne débris",      unit: 500,lot: null,          img: B("ancient_debris_top.png") },
+      { name: "Bloc de Nétherité",    unit: 2000,lot: null,         img: B("netherite_block.png") },
+      { name: "Tige de champignon cr.",unit: 5, lot: "25€ les 6",  img: B("crimson_stem.png") },
+      { name: "Planches cramoisies",  unit: 4,  lot: "20€ les 6",  img: B("crimson_planks.png") },
+      { name: "Tige de champignon d.",unit: 5,  lot: "25€ les 6",  img: B("warped_stem.png") },
+      { name: "Planches déformées",   unit: 4,  lot: "20€ les 6",  img: B("warped_planks.png") },
+      { name: "Porte cramoisie",      unit: 12, lot: "60€ les 6",  img: B("crimson_door_top.png") },
+      { name: "Porte déformée",       unit: 12, lot: "60€ les 6",  img: B("warped_door_top.png") },
+      { name: "Glowstone",            unit: 25, lot: "125€ les 6", img: B("glowstone.png") },
+      { name: "Bloc de Shroomlight",  unit: 40, lot: null,          img: B("shroomlight.png") },
+      { name: "Magma",                unit: 30, lot: null,          img: B("magma.png") },
+    ]
+  },
+
+  color: {
+    label: "🎨 Coloré",
+    desc: "Tous les blocs colorés + lits",
+    items: [
+      // === LAINE ===
+      { name: "Laine blanche",        unit: 3,  lot: "15€ les 6",  img: B("white_wool.png") },
+      { name: "Laine orange",         unit: 3,  lot: "15€ les 6",  img: B("orange_wool.png") },
+      { name: "Laine magenta",        unit: 3,  lot: "15€ les 6",  img: B("magenta_wool.png") },
+      { name: "Laine bleu clair",     unit: 3,  lot: "15€ les 6",  img: B("light_blue_wool.png") },
+      { name: "Laine jaune",          unit: 3,  lot: "15€ les 6",  img: B("yellow_wool.png") },
+      { name: "Laine citron vert",    unit: 3,  lot: "15€ les 6",  img: B("lime_wool.png") },
+      { name: "Laine rose",           unit: 3,  lot: "15€ les 6",  img: B("pink_wool.png") },
+      { name: "Laine grise",          unit: 3,  lot: "15€ les 6",  img: B("gray_wool.png") },
+      { name: "Laine gris clair",     unit: 3,  lot: "15€ les 6",  img: B("light_gray_wool.png") },
+      { name: "Laine cyan",           unit: 3,  lot: "15€ les 6",  img: B("cyan_wool.png") },
+      { name: "Laine violette",       unit: 3,  lot: "15€ les 6",  img: B("purple_wool.png") },
+      { name: "Laine bleue",          unit: 3,  lot: "15€ les 6",  img: B("blue_wool.png") },
+      { name: "Laine marron",         unit: 3,  lot: "15€ les 6",  img: B("brown_wool.png") },
+      { name: "Laine verte",          unit: 3,  lot: "15€ les 6",  img: B("green_wool.png") },
+      { name: "Laine rouge",          unit: 3,  lot: "15€ les 6",  img: B("red_wool.png") },
+      { name: "Laine noire",          unit: 3,  lot: "15€ les 6",  img: B("black_wool.png") },
+      // === ARGILE TEINTÉE ===
+      { name: "Argile blanche",       unit: 5,  lot: "25€ les 6",  img: B("white_terracotta.png") },
+      { name: "Argile orange",        unit: 5,  lot: "25€ les 6",  img: B("orange_terracotta.png") },
+      { name: "Argile magenta",       unit: 5,  lot: "25€ les 6",  img: B("magenta_terracotta.png") },
+      { name: "Argile bleu clair",    unit: 5,  lot: "25€ les 6",  img: B("light_blue_terracotta.png") },
+      { name: "Argile jaune",         unit: 5,  lot: "25€ les 6",  img: B("yellow_terracotta.png") },
+      { name: "Argile citron vert",   unit: 5,  lot: "25€ les 6",  img: B("lime_terracotta.png") },
+      { name: "Argile rose",          unit: 5,  lot: "25€ les 6",  img: B("pink_terracotta.png") },
+      { name: "Argile grise",         unit: 5,  lot: "25€ les 6",  img: B("gray_terracotta.png") },
+      { name: "Argile gris clair",    unit: 5,  lot: "25€ les 6",  img: B("light_gray_terracotta.png") },
+      { name: "Argile cyan",          unit: 5,  lot: "25€ les 6",  img: B("cyan_terracotta.png") },
+      { name: "Argile violette",      unit: 5,  lot: "25€ les 6",  img: B("purple_terracotta.png") },
+      { name: "Argile bleue",         unit: 5,  lot: "25€ les 6",  img: B("blue_terracotta.png") },
+      { name: "Argile marron",        unit: 5,  lot: "25€ les 6",  img: B("brown_terracotta.png") },
+      { name: "Argile verte",         unit: 5,  lot: "25€ les 6",  img: B("green_terracotta.png") },
+      { name: "Argile rouge",         unit: 5,  lot: "25€ les 6",  img: B("red_terracotta.png") },
+      { name: "Argile noire",         unit: 5,  lot: "25€ les 6",  img: B("black_terracotta.png") },
+      // === VERRE TEINTÉ ===
+      { name: "Verre blanc",          unit: 5,  lot: "25€ les 6",  img: B("white_stained_glass.png") },
+      { name: "Verre orange",         unit: 5,  lot: "25€ les 6",  img: B("orange_stained_glass.png") },
+      { name: "Verre magenta",        unit: 5,  lot: "25€ les 6",  img: B("magenta_stained_glass.png") },
+      { name: "Verre bleu clair",     unit: 5,  lot: "25€ les 6",  img: B("light_blue_stained_glass.png") },
+      { name: "Verre jaune",          unit: 5,  lot: "25€ les 6",  img: B("yellow_stained_glass.png") },
+      { name: "Verre citron vert",    unit: 5,  lot: "25€ les 6",  img: B("lime_stained_glass.png") },
+      { name: "Verre rose",           unit: 5,  lot: "25€ les 6",  img: B("pink_stained_glass.png") },
+      { name: "Verre gris",           unit: 5,  lot: "25€ les 6",  img: B("gray_stained_glass.png") },
+      { name: "Verre gris clair",     unit: 5,  lot: "25€ les 6",  img: B("light_gray_stained_glass.png") },
+      { name: "Verre cyan",           unit: 5,  lot: "25€ les 6",  img: B("cyan_stained_glass.png") },
+      { name: "Verre violet",         unit: 5,  lot: "25€ les 6",  img: B("purple_stained_glass.png") },
+      { name: "Verre bleu",           unit: 5,  lot: "25€ les 6",  img: B("blue_stained_glass.png") },
+      { name: "Verre marron",         unit: 5,  lot: "25€ les 6",  img: B("brown_stained_glass.png") },
+      { name: "Verre vert",           unit: 5,  lot: "25€ les 6",  img: B("green_stained_glass.png") },
+      { name: "Verre rouge",          unit: 5,  lot: "25€ les 6",  img: B("red_stained_glass.png") },
+      { name: "Verre noir",           unit: 7,  lot: "35€ les 6",  img: B("black_stained_glass.png") },
+      // === BÉTON ===
+      { name: "Béton blanc",          unit: 4,  lot: "20€ les 6",  img: B("white_concrete.png") },
+      { name: "Béton orange",         unit: 4,  lot: "20€ les 6",  img: B("orange_concrete.png") },
+      { name: "Béton magenta",        unit: 4,  lot: "20€ les 6",  img: B("magenta_concrete.png") },
+      { name: "Béton bleu clair",     unit: 4,  lot: "20€ les 6",  img: B("light_blue_concrete.png") },
+      { name: "Béton jaune",          unit: 4,  lot: "20€ les 6",  img: B("yellow_concrete.png") },
+      { name: "Béton citron vert",    unit: 4,  lot: "20€ les 6",  img: B("lime_concrete.png") },
+      { name: "Béton rose",           unit: 4,  lot: "20€ les 6",  img: B("pink_concrete.png") },
+      { name: "Béton gris",           unit: 4,  lot: "20€ les 6",  img: B("gray_concrete.png") },
+      { name: "Béton gris clair",     unit: 4,  lot: "20€ les 6",  img: B("light_gray_concrete.png") },
+      { name: "Béton cyan",           unit: 4,  lot: "20€ les 6",  img: B("cyan_concrete.png") },
+      { name: "Béton violet",         unit: 4,  lot: "20€ les 6",  img: B("purple_concrete.png") },
+      { name: "Béton bleu",           unit: 4,  lot: "20€ les 6",  img: B("blue_concrete.png") },
+      { name: "Béton marron",         unit: 4,  lot: "20€ les 6",  img: B("brown_concrete.png") },
+      { name: "Béton vert",           unit: 4,  lot: "20€ les 6",  img: B("green_concrete.png") },
+      { name: "Béton rouge",          unit: 4,  lot: "20€ les 6",  img: B("red_concrete.png") },
+      { name: "Béton noir",           unit: 4,  lot: "20€ les 6",  img: B("black_concrete.png") },
+      // === TAPIS ===
+      { name: "Tapis blanc",          unit: 2,  lot: "4 achetés = 5e offert", img: B("white_wool.png") },
+      { name: "Tapis rouge",          unit: 2,  lot: "10€ les 6",  img: B("red_wool.png") },
+      { name: "Tapis bleu",           unit: 2,  lot: "10€ les 6",  img: B("blue_wool.png") },
+      { name: "Tapis vert",           unit: 2,  lot: "10€ les 6",  img: B("green_wool.png") },
+      { name: "Tapis jaune",          unit: 2,  lot: "10€ les 6",  img: B("yellow_wool.png") },
+      { name: "Tapis noir",           unit: 2,  lot: "10€ les 6",  img: B("black_wool.png") },
+      // === LITS ===
+      { name: "Lit blanc",            unit: 20, lot: null,          img: I("white_bed.png") },
+      { name: "Lit rouge",            unit: 20, lot: null,          img: I("red_bed.png") },
+      { name: "Lit bleu",             unit: 20, lot: null,          img: I("blue_bed.png") },
+      { name: "Lit vert",             unit: 20, lot: null,          img: I("green_bed.png") },
+      { name: "Lit jaune",            unit: 20, lot: null,          img: I("yellow_bed.png") },
+      { name: "Lit rose",             unit: 20, lot: null,          img: I("pink_bed.png") },
+      { name: "Lit violet",           unit: 20, lot: null,          img: I("purple_bed.png") },
+      { name: "Lit cyan",             unit: 20, lot: null,          img: I("cyan_bed.png") },
+      { name: "Lit orange",           unit: 20, lot: null,          img: I("orange_bed.png") },
+      { name: "Lit noir",             unit: 20, lot: null,          img: I("black_bed.png") },
+    ]
+  },
+
+  redstone: {
+    label: "⚡ Redstone",
+    desc: "Tout ce qui fonctionne avec de la redstone",
+    items: [
+      { name: "Poudre de redstone",   unit: 1,  lot: "5€ les 6",   img: I("redstone.png") },
+      { name: "Bloc de redstone",     unit: 30, lot: null,          img: B("redstone_block.png") },
+      { name: "Répéteur",             unit: 5,  lot: "25€ les 6",  img: I("repeater.png") },
+      { name: "Comparateur",          unit: 10, lot: "50€ les 6",  img: I("comparator.png") },
+      { name: "Piston",               unit: 15, lot: "75€ les 6",  img: B("piston_top.png") },
+      { name: "Piston collant",       unit: 20, lot: "100€ les 6", img: B("piston_top_sticky.png") },
+      { name: "Hopper",               unit: 50, lot: "90€ les 2",  img: B("hopper_top.png") },
+      { name: "Torche de redstone",   unit: 2,  lot: "10€ les 6",  img: B("redstone_torch.png") },
+      { name: "Torche",               unit: 2,  lot: "10€ les 6",  img: B("torch.png") },
+      { name: "Levier",               unit: 5,  lot: null,          img: B("lever.png") },
+      { name: "Bouton (pierre)",      unit: 1,  lot: "5€ les 6",   img: B("stone.png") },
+      { name: "Bouton (bois)",        unit: 1,  lot: "5€ les 6",   img: B("oak_planks.png") },
+      { name: "Plaque de pression",   unit: 3,  lot: "15€ les 6",  img: B("stone.png") },
+      { name: "Plaque de pression bois",unit:2, lot: "10€ les 6",  img: B("oak_planks.png") },
+      { name: "Porte en bois",        unit: 10, lot: "50€ les 6",  img: B("oak_door_top.png") },
+      { name: "Porte en fer",         unit: 20, lot: "100€ les 6", img: B("iron_door_top.png") },
+      { name: "Trappe en bois",       unit: 8,  lot: "40€ les 6",  img: B("oak_trapdoor.png") },
+      { name: "Trappe en fer",        unit: 15, lot: "75€ les 6",  img: B("iron_trapdoor.png") },
+      { name: "Bloc musique",         unit: 140,lot: null,          img: B("note_block.png") },
+      { name: "Rail",                 unit: 3,  lot: "15€ les 6",  img: B("rail.png") },
+      { name: "Rail motorisé",        unit: 20, lot: "100€ les 6", img: B("powered_rail.png") },
+      { name: "Rail de détection",    unit: 15, lot: "75€ les 6",  img: B("detector_rail.png") },
+      { name: "Rail activateur",      unit: 10, lot: "50€ les 6",  img: B("activator_rail.png") },
+      { name: "Minecart",             unit: 30, lot: null,          img: I("minecart.png") },
+      { name: "Minecart coffre",      unit: 50, lot: null,          img: I("chest_minecart.png") },
+      { name: "Minecart hopper",      unit: 80, lot: null,          img: I("hopper_minecart.png") },
+      { name: "Distributeur",         unit: 40, lot: null,          img: B("dispenser_front.png") },
+      { name: "Déversoir",            unit: 35, lot: null,          img: B("dropper_front.png") },
+      { name: "Entonnoir (Hopper)",   unit: 50, lot: "90€ les 2",  img: B("hopper_top.png") },
+      { name: "Coffre piégé",         unit: 25, lot: null,          img: B("trapped_chest_front.png") },
+      { name: "Lampe de redstone",    unit: 20, lot: "100€ les 6", img: B("redstone_lamp.png") },
+      { name: "Observateur",          unit: 25, lot: null,          img: B("observer_front.png") },
+      { name: "Sculk Sensor",         unit: 60, lot: null,          img: B("sculk_sensor_top.png") },
+      { name: "Target",               unit: 15, lot: null,          img: B("target_top.png") },
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentTheme = 'overworld';
+const cart = [];
+
+// ============================================================
+// RENDER CATALOG
+// ============================================================
+function renderCatalog() {
+  const data = THEMES_DATA[currentTheme];
+  const catalogEl = document.getElementById('catalog');
+  catalogEl.innerHTML = data.items.map((item, idx) => `
+    <article class="card">
+      <div class="card-img">
+        <img
+          src="${item.img}"
+          alt="${item.name}"
+          onerror="this.src='https://mc-heads.net/block/${encodeURIComponent(item.name)}'; this.onerror=function(){this.style.display='none'; this.nextElementSibling.style.display='grid';};"
+        />
+        <div class="placeholder-img" style="display:none">${item.name.split(' ').slice(0,2).join('\n')}</div>
+      </div>
+      <div class="card-body">
+        <div class="item-name">${item.name}</div>
+        <div class="price-row">
+          ${item.unit !== null && item.unit !== undefined
+            ? `<span class="price-unit">${item.unit}€</span>`
+            : `<span class="price-na">Sur devis</span>`
+          }
+          ${item.lot ? `<span class="price-lot">${item.lot}</span>` : ''}
+        </div>
+        <div class="qty-row">
+          <input class="qty-input" type="number" min="1" value="1" id="qty_${currentTheme}_${idx}" />
+          <button class="btn btn-primary add-btn" onclick="addToCart('${currentTheme}',${idx})">+ Ajouter</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function setTheme(theme) {
+  // Remove old theme class
+  document.body.className = 't-' + theme;
+  currentTheme = theme;
+
+  // Update tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.theme === theme);
+  });
+
+  // Update hero
+  const data = THEMES_DATA[theme];
+  document.getElementById('theme-title').textContent = data.label;
+  document.getElementById('theme-desc').textContent = data.desc;
+
+  renderCatalog();
+}
+
+// ============================================================
+// CART
+// ============================================================
+function addToCart(theme, idx) {
+  const item = THEMES_DATA[theme].items[idx];
+  const qtyEl = document.getElementById(`qty_${theme}_${idx}`);
+  const qty = Math.max(1, parseInt(qtyEl.value || '1', 10));
+
+  const existing = cart.find(x => x.name === item.name);
+  if (existing) { existing.qty += qty; }
+  else { cart.push({ name: item.name, unit: item.unit, lot: item.lot, qty }); }
+
+  updateBadge();
+
+  // Feedback animation
+  const btn = qtyEl.nextElementSibling;
+  btn.textContent = '✓ Ajouté !';
+  btn.style.background = '#2ecc71';
+  setTimeout(() => {
+    btn.textContent = '+ Ajouter';
+    btn.style.background = '';
+  }, 900);
+}
+
+function removeItem(idx) {
+  cart.splice(idx, 1);
+  renderCart();
+  updateBadge();
+}
+
+function updateBadge() {
+  const total = cart.reduce((n, i) => n + i.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-content');
+  const totalRow = document.getElementById('total-row');
+
+  if (cart.length === 0) {
+    el.innerHTML = `
+      <div class="empty-cart">
+        <div class="icon">🛒</div>
+        <p>Ton panier est vide !</p>
+      </div>`;
+    totalRow.style.display = 'none';
+    return;
+  }
+
+  let total = 0;
+  const rows = cart.map((it, i) => {
+    const line = it.unit ? it.unit * it.qty : 0;
+    total += line;
+    return `<tr>
+      <td><strong>${it.name}</strong>${it.lot ? `<br><span style="font-size:11px;opacity:.5">${it.lot}</span>` : ''}</td>
+      <td style="text-align:center">${it.qty}</td>
+      <td>${it.unit !== null && it.unit !== undefined ? it.unit + '€' : '—'}</td>
+      <td><strong>${line > 0 ? line + '€' : '—'}</strong></td>
+      <td><button class="remove-btn" onclick="removeItem(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <table class="cart-table">
+      <thead><tr>
+        <th>Article</th><th style="text-align:center">Qté</th><th>P.U.</th><th>Total</th><th></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  document.getElementById('cart-total').textContent = total + '€';
+  totalRow.style.display = 'flex';
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('dlg-cart').showModal();
+}
+
+// ============================================================
+// DISCORD SEND
+// ============================================================
+async function sendToDiscord() {
+  const pseudo = document.getElementById('pseudo').value.trim();
+  if (!pseudo) { alert('⚠️ Entre ton pseudo Minecraft !'); return; }
+  if (cart.length === 0) { alert('⚠️ Ton panier est vide !'); return; }
+
+  const total = cart.reduce((s, it) => s + (it.unit ? it.unit * it.qty : 0), 0);
+
+  const fields = cart.map(it => ({
+    name: `${it.name} × ${it.qty}`,
+    value: it.unit
+      ? `${it.unit}€ l'unité → **${it.unit * it.qty}€**${it.lot ? `\n*${it.lot}*` : ''}`
+      : (it.lot || '— Sur devis'),
+    inline: false
+  }));
+
+  fields.push({ name: '💰 Total estimé', value: `**${total}€**`, inline: false });
+
+  const payload = {
+    username: "IKE'AH – Commandes",
+    avatar_url: "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/oak_planks.png",
+    content: `📦 **Nouvelle commande IKE'AH !**\n👤 **Pseudo :** \`${pseudo}\``,
+    embeds: [{
+      title: "🛒 Détail de la commande",
+      color: 0x5D9E41,
+      fields,
+      footer: { text: "IKE'AH – Boutique Minecraft | Prix fictifs serveur" },
+      timestamp: new Date().toISOString()
+    }]
+  };
+
+  const btn = document.getElementById('send-order');
+  btn.disabled = true;
+  btn.textContent = '⏳ Envoi...';
+
+  try {
+    const res = await fetch(DISCORD_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Webhook error ' + res.status);
+
+    document.getElementById('dlg-cart').close();
+    cart.splice(0, cart.length);
+    updateBadge();
+    alert(`✅ Commande de ${pseudo} envoyée dans Discord !`);
+  } catch (e) {
+    console.error(e);
+    alert("❌ Échec de l'envoi. Vérifie le webhook et réessaie.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📨 Envoyer dans Discord';
+  }
+}
+
+// ============================================================
+// EVENTS
+// ============================================================
+document.getElementById('theme-tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (tab) setTheme(tab.dataset.theme);
+});
+
+document.getElementById('open-cart').onclick = openCart;
+document.getElementById('cart-fab').onclick = openCart;
+document.getElementById('close-cart').onclick = () => document.getElementById('dlg-cart').close();
+document.getElementById('send-order').onclick = sendToDiscord;
+
+// ============================================================
+// INIT
+// ============================================================
+renderCatalog();
+</script>
+</body>
+</html>
