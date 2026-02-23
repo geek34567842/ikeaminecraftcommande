@@ -35,6 +35,7 @@
       max-width: 1200px; margin: 0 auto;
       padding: 12px 20px;
       display: flex; align-items: center; gap: 16px;
+      flex-wrap: wrap;
     }
     .logo {
       font-family: 'Press Start 2P', monospace;
@@ -46,7 +47,41 @@
       white-space: nowrap;
     }
     .logo-sub { font-size: 0.55em; color: rgba(0,0,0,0.45); display: block; }
-    .header-right { margin-left: auto; display: flex; gap: 10px; }
+    .header-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      flex: 1; min-width: 180px; max-width: 340px;
+      position: relative; display: flex; align-items: center;
+    }
+    .search-icon {
+      position: absolute; left: 12px;
+      font-size: 15px; pointer-events: none;
+      opacity: 0.45;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 36px;
+      border: 2px solid rgba(0,0,0,0.11);
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px;
+      background: white; color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 0 3px rgba(93,158,65,0.13); }
+    .search-clear {
+      position: absolute; right: 10px;
+      background: none; border: none; cursor: pointer;
+      font-size: 16px; opacity: 0.35; display: none;
+      transition: opacity 0.15s;
+    }
+    .search-clear:hover { opacity: 0.75; }
+    .search-clear.visible { display: block; }
+    .search-results-info {
+      font-size: 12px; color: rgba(0,0,0,0.42); font-weight: 700;
+      padding: 6px 20px 0;
+      max-width: 1200px; margin: 0 auto;
+    }
 
     /* BUTTONS */
     .btn {
@@ -168,6 +203,15 @@
     .qty-input:focus { outline: none; border-color: var(--theme); }
     .add-btn { flex: 1; padding: 8px 10px; font-size: 12px; }
 
+    /* SEARCH TAG on card */
+    .card-theme-tag {
+      display: inline-block;
+      font-size: 9px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(0,0,0,0.06); color: rgba(0,0,0,0.45);
+      margin-bottom: 6px;
+    }
+
     /* FAB */
     .cart-fab {
       position: fixed; right: 22px; bottom: 22px; z-index: 200;
@@ -248,17 +292,28 @@
     .empty-cart .icon { font-size: 44px; margin-bottom: 10px; }
     .empty-cart p { font-weight: 800; font-size: 14px; }
 
+    /* NO RESULTS */
+    .no-results {
+      text-align: center; padding: 60px 20px;
+      color: rgba(0,0,0,0.3); grid-column: 1/-1;
+    }
+    .no-results .icon { font-size: 48px; margin-bottom: 12px; }
+    .no-results p { font-weight: 800; font-size: 15px; }
+
     /* THEME COLORS */
     body.t-overworld  { --theme: #5D9E41; }
     body.t-underworld { --theme: #4B7BBA; }
     body.t-nether     { --theme: #CC3300; }
     body.t-color      { --theme: #C84FC8; }
     body.t-redstone   { --theme: #CC0000; }
+    body.t-music      { --theme: #C87A1A; }
+    body.t-search     { --theme: #5D9E41; }
 
     @media (max-width: 500px) {
       .catalog { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
       .card-img { height: 100px; }
       .card-img img { width: 60px; height: 60px; }
+      .search-wrap { max-width: 100%; }
     }
   </style>
 </head>
@@ -269,6 +324,17 @@
     <div class="logo">
       IKE'AH
       <span class="logo-sub">Boutique Minecraft</span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        id="search-input"
+        type="text"
+        placeholder="Rechercher un article..."
+        autocomplete="off"
+      />
+      <button class="search-clear" id="search-clear" title="Effacer">✕</button>
     </div>
     <div class="header-right">
       <button class="btn btn-dark" id="open-cart">🛒 Panier</button>
@@ -281,6 +347,7 @@
     <button class="tab" data-theme="nether"><span class="tab-icon">🔥</span> Nether</button>
     <button class="tab" data-theme="color"><span class="tab-icon">🎨</span> Coloré</button>
     <button class="tab" data-theme="redstone"><span class="tab-icon">⚡</span> Redstone</button>
+    <button class="tab" data-theme="music"><span class="tab-icon">🎵</span> Musique</button>
   </div>
 </header>
 
@@ -288,6 +355,7 @@
   <div class="theme-title" id="theme-title">🌿 Overworld</div>
   <div class="theme-desc" id="theme-desc">Blocs de construction de surface, bois et crafts de l'Overworld</div>
 </div>
+<div class="search-results-info" id="search-results-info" style="display:none"></div>
 
 <main class="catalog" id="catalog"></main>
 
@@ -339,50 +407,62 @@ const THEMES_DATA = {
     desc: "Blocs de construction de surface, bois et crafts de l'Overworld",
     items: [
       // === BOIS ===
-      { name: "Bûche de chêne",       unit: 3,  lot: "15€ les 6",  img: B("oak_log.png") },
-      { name: "Planches de chêne",    unit: 2,  lot: "10€ les 6",  img: B("oak_planks.png") },
-      { name: "Bûche de bouleau",     unit: 3,  lot: "15€ les 6",  img: B("birch_log.png") },
-      { name: "Planches de bouleau",  unit: 2,  lot: "10€ les 6",  img: B("birch_planks.png") },
-      { name: "Bûche de sapin",       unit: 3,  lot: "15€ les 6",  img: B("spruce_log.png") },
-      { name: "Planches de sapin",    unit: 2,  lot: "10€ les 6",  img: B("spruce_planks.png") },
-      { name: "Bûche de jungle",      unit: 5,  lot: "25€ les 6",  img: B("jungle_log.png") },
-      { name: "Planches de jungle",   unit: 3,  lot: "15€ les 6",  img: B("jungle_planks.png") },
-      { name: "Bûche d'acacia",       unit: 4,  lot: "20€ les 6",  img: B("acacia_log.png") },
-      { name: "Planches d'acacia",    unit: 2,  lot: "10€ les 6",  img: B("acacia_planks.png") },
-      { name: "Bûche de chêne noir",  unit: 4,  lot: "20€ les 6",  img: B("dark_oak_log.png") },
-      { name: "Planches chêne noir",  unit: 2,  lot: "10€ les 6",  img: B("dark_oak_planks.png") },
+      { name: "Bûche de chêne",           unit: 3,  lot: "15€ les 6",  img: B("oak_log.png") },
+      { name: "Planches de chêne",        unit: 2,  lot: "10€ les 6",  img: B("oak_planks.png") },
+      { name: "Bûche de bouleau",         unit: 3,  lot: "15€ les 6",  img: B("birch_log.png") },
+      { name: "Planches de bouleau",      unit: 2,  lot: "10€ les 6",  img: B("birch_planks.png") },
+      { name: "Bûche de sapin",           unit: 3,  lot: "15€ les 6",  img: B("spruce_log.png") },
+      { name: "Planches de sapin",        unit: 2,  lot: "10€ les 6",  img: B("spruce_planks.png") },
+      { name: "Bûche de jungle",          unit: 5,  lot: "25€ les 6",  img: B("jungle_log.png") },
+      { name: "Planches de jungle",       unit: 3,  lot: "15€ les 6",  img: B("jungle_planks.png") },
+      { name: "Bûche d'acacia",           unit: 4,  lot: "20€ les 6",  img: B("acacia_log.png") },
+      { name: "Planches d'acacia",        unit: 2,  lot: "10€ les 6",  img: B("acacia_planks.png") },
+      { name: "Bûche de chêne noir",      unit: 4,  lot: "20€ les 6",  img: B("dark_oak_log.png") },
+      { name: "Planches chêne noir",      unit: 2,  lot: "10€ les 6",  img: B("dark_oak_planks.png") },
+      // === BOIS PÂLE (1.21) ===
+      { name: "Bûche de bois pâle",       unit: 4,  lot: "20€ les 6",  img: B("birch_log.png"), tag:"🆕 1.21" },
+      { name: "Planches de bois pâle",    unit: 3,  lot: "15€ les 6",  img: B("birch_planks.png"), tag:"🆕 1.21" },
+      { name: "Porte en bois pâle",       unit: 12, lot: "60€ les 6",  img: B("oak_door_top.png"), tag:"🆕 1.21" },
+      { name: "Trappe bois pâle",         unit: 9,  lot: "45€ les 6",  img: B("oak_trapdoor.png"), tag:"🆕 1.21" },
+      { name: "Barrière bois pâle",       unit: 6,  lot: "30€ les 6",  img: B("oak_fence.png"), tag:"🆕 1.21" },
+      { name: "Portillon bois pâle",      unit: 6,  lot: "30€ les 6",  img: B("oak_fence_gate.png"), tag:"🆕 1.21" },
+      { name: "Escalier bois pâle",       unit: 4,  lot: "20€ les 6",  img: B("birch_planks.png"), tag:"🆕 1.21" },
+      { name: "Dalle bois pâle",          unit: 2,  lot: "10€ les 6",  img: B("birch_planks.png"), tag:"🆕 1.21" },
       // === BLOCS SURFACE ===
-      { name: "Pierre",               unit: 1,  lot: "5€ les 6",   img: B("stone.png") },
-      { name: "Cobblestone",          unit: 1,  lot: "5€ les 6",   img: B("cobblestone.png") },
-      { name: "Pierre lisse",         unit: 3,  lot: "15€ les 6",  img: B("smooth_stone.png") },
-      { name: "Pierre taillée",       unit: 20, lot: null,          img: B("stone_bricks.png") },
-      { name: "Pierre sculptée",      unit: 30, lot: null,          img: B("chiseled_stone_bricks.png") },
-      { name: "Sable",                unit: 2,  lot: "10€ les 6",  img: B("sand.png") },
-      { name: "Gravier",              unit: 1,  lot: "5€ les 6",   img: B("gravel.png") },
-      { name: "Terre",                unit: 1,  lot: "5€ les 6",   img: B("dirt.png") },
-      { name: "Herbe",                unit: 2,  lot: "10€ les 6",  img: B("grass_block_top.png") },
-      { name: "Gazon",                unit: 1,  lot: "5€ les 6",   img: B("moss_block.png") },
-      { name: "Brique",               unit: 30, lot: null,          img: B("bricks.png") },
-      { name: "Vitre",                unit: 15, lot: "75€ les 6",  img: B("glass.png") },
-      { name: "Sable des âmes",       unit: 50, lot: null,          img: B("sand.png") },
+      { name: "Pierre",                   unit: 1,  lot: "5€ les 6",   img: B("stone.png") },
+      { name: "Cobblestone",              unit: 1,  lot: "5€ les 6",   img: B("cobblestone.png") },
+      { name: "Pierre lisse",             unit: 3,  lot: "15€ les 6",  img: B("smooth_stone.png") },
+      { name: "Pierre taillée",           unit: 20, lot: null,          img: B("stone_bricks.png") },
+      { name: "Pierre sculptée",          unit: 30, lot: null,          img: B("chiseled_stone_bricks.png") },
+      { name: "Sable",                    unit: 2,  lot: "10€ les 6",  img: B("sand.png") },
+      { name: "Gravier",                  unit: 1,  lot: "5€ les 6",   img: B("gravel.png") },
+      { name: "Terre",                    unit: 1,  lot: "5€ les 6",   img: B("dirt.png") },
+      { name: "Herbe",                    unit: 2,  lot: "10€ les 6",  img: B("grass_block_top.png") },
+      { name: "Gazon",                    unit: 1,  lot: "5€ les 6",   img: B("moss_block.png") },
+      { name: "Brique",                   unit: 30, lot: null,          img: B("bricks.png") },
+      { name: "Vitre",                    unit: 15, lot: "75€ les 6",  img: B("glass.png") },
       // === CRAFTS / MEUBLES ===
-      { name: "Table de craft",       unit: 10, lot: null,          img: B("crafting_table_top.png") },
-      { name: "Four",                 unit: 15, lot: null,          img: B("furnace_front.png") },
-      { name: "Coffre",               unit: 20, lot: null,          img: B("chest_front.png") },
-      { name: "Bibliothèque",         unit: 15, lot: "75€ les 6",  img: B("bookshelf.png") },
-      { name: "Échelle",              unit: 2,  lot: "10€ les 6",  img: B("ladder.png") },
-      { name: "Jukebox",              unit: 150,lot: "+ 1 CD offert",img: B("jukebox_top.png") },
-      { name: "Barrière chêne",       unit: 5,  lot: "6 = 25€",    img: B("oak_fence.png") },
-      { name: "Portillon chêne",      unit: 5,  lot: "25€ les 6",  img: B("oak_fence_gate.png") },
-      { name: "Porte en bois",        unit: 10, lot: "50€ les 6",  img: B("oak_door_top.png") },
-      { name: "Trappe en bois",       unit: 8,  lot: "40€ les 6",  img: B("oak_trapdoor.png") },
-      { name: "Dalle de pierre",      unit: 2,  lot: "10€ les 6",  img: B("stone_slab.png") },
-      { name: "Escalier de chêne",    unit: 3,  lot: "15€ les 6",  img: B("oak_planks.png") },
-      { name: "Mur de pierre",        unit: 15, lot: null,          img: B("cobblestone_wall.png") },
-      { name: "Lampe de mer",         unit: 15, lot: "75€ les 6",  img: B("sea_lantern.png") },
-      { name: "Prismarine",           unit: 30, lot: null,          img: B("prismarine.png") },
-      { name: "Prismarine taillée",   unit: 20, lot: null,          img: B("prismarine_bricks.png") },
-      { name: "Prismarine sombre",    unit: 30, lot: null,          img: B("dark_prismarine.png") },
+      { name: "Table de craft",           unit: 10, lot: null,          img: B("crafting_table_top.png") },
+      { name: "Four",                     unit: 15, lot: null,          img: B("furnace_front.png") },
+      { name: "Coffre",                   unit: 20, lot: null,          img: B("chest_front.png") },
+      { name: "Bibliothèque",             unit: 15, lot: "75€ les 6",  img: B("bookshelf.png") },
+      { name: "Échelle",                  unit: 2,  lot: "10€ les 6",  img: B("ladder.png") },
+      { name: "Jukebox",                  unit: 150,lot: "+ 1 CD offert",img: B("jukebox_top.png") },
+      { name: "Barrière chêne",           unit: 5,  lot: "6 = 25€",    img: B("oak_fence.png") },
+      { name: "Portillon chêne",          unit: 5,  lot: "25€ les 6",  img: B("oak_fence_gate.png") },
+      { name: "Porte en bois",            unit: 10, lot: "50€ les 6",  img: B("oak_door_top.png") },
+      { name: "Trappe en bois",           unit: 8,  lot: "40€ les 6",  img: B("oak_trapdoor.png") },
+      { name: "Dalle de pierre",          unit: 2,  lot: "10€ les 6",  img: B("stone_slab.png") },
+      { name: "Escalier de chêne",        unit: 3,  lot: "15€ les 6",  img: B("oak_planks.png") },
+      { name: "Mur de pierre",            unit: 15, lot: null,          img: B("cobblestone_wall.png") },
+      { name: "Lampe de mer",             unit: 15, lot: "75€ les 6",  img: B("sea_lantern.png") },
+      { name: "Prismarine",               unit: 30, lot: null,          img: B("prismarine.png") },
+      { name: "Prismarine taillée",       unit: 20, lot: null,          img: B("prismarine_bricks.png") },
+      { name: "Prismarine sombre",        unit: 30, lot: null,          img: B("dark_prismarine.png") },
+      // === STATUES GOLEM DE CUIVRE ===
+      { name: "Statue Golem de cuivre",   unit: 500,lot: "Objet rare 1.21", img: B("copper_block.png"), tag:"🆕 1.21" },
+      { name: "Statue Golem oxydé",       unit: 400,lot: "Patine naturelle", img: B("oxidized_copper.png"), tag:"🆕 1.21" },
+      { name: "Statue Golem ciré",        unit: 600,lot: "Protégé de la rouille", img: B("waxed_copper_block.png"), tag:"🆕 1.21" },
     ]
   },
 
@@ -538,7 +618,7 @@ const THEMES_DATA = {
       { name: "Béton rouge",          unit: 4,  lot: "20€ les 6",  img: B("red_concrete.png") },
       { name: "Béton noir",           unit: 4,  lot: "20€ les 6",  img: B("black_concrete.png") },
       // === TAPIS ===
-      { name: "Tapis blanc",          unit: 2,  lot: "4 achetés = 5e offert", img: B("white_wool.png") },
+      { name: "Tapis blanc",          unit: 2,  lot: "4 achetés = 5€ offert", img: B("white_wool.png") },
       { name: "Tapis rouge",          unit: 2,  lot: "10€ les 6",  img: B("red_wool.png") },
       { name: "Tapis bleu",           unit: 2,  lot: "10€ les 6",  img: B("blue_wool.png") },
       { name: "Tapis vert",           unit: 2,  lot: "10€ les 6",  img: B("green_wool.png") },
@@ -597,6 +677,37 @@ const THEMES_DATA = {
       { name: "Sculk Sensor",         unit: 60, lot: null,          img: B("sculk_sensor_top.png") },
       { name: "Target",               unit: 15, lot: null,          img: B("target_top.png") },
     ]
+  },
+
+  music: {
+    label: "🎵 Musique",
+    desc: "Jukebox et tous les disques de musique Minecraft (jusqu'à 1.21.1)",
+    items: [
+      // === JUKEBOX ===
+      { name: "Jukebox",              unit: 150,lot: "+ 1 CD au choix offert", img: B("jukebox_top.png") },
+      // === DISQUES CLASSIQUES ===
+      { name: "Disque – 13",          unit: 50, lot: "Disque classique",   img: I("music_disc_13.png") },
+      { name: "Disque – Cat",         unit: 50, lot: "Disque classique",   img: I("music_disc_cat.png") },
+      { name: "Disque – Blocks",      unit: 50, lot: "Disque classique",   img: I("music_disc_blocks.png") },
+      { name: "Disque – Chirp",       unit: 50, lot: "Disque classique",   img: I("music_disc_chirp.png") },
+      { name: "Disque – Far",         unit: 50, lot: "Disque classique",   img: I("music_disc_far.png") },
+      { name: "Disque – Mall",        unit: 50, lot: "Disque classique",   img: I("music_disc_mall.png") },
+      { name: "Disque – Mellohi",     unit: 50, lot: "Disque classique",   img: I("music_disc_mellohi.png") },
+      { name: "Disque – Stal",        unit: 50, lot: "Disque classique",   img: I("music_disc_stal.png") },
+      { name: "Disque – Strad",       unit: 50, lot: "Disque classique",   img: I("music_disc_strad.png") },
+      { name: "Disque – Ward",        unit: 50, lot: "Disque classique",   img: I("music_disc_ward.png") },
+      { name: "Disque – 11",          unit: 80, lot: "Disque mystérieux",  img: I("music_disc_11.png") },
+      { name: "Disque – Wait",        unit: 50, lot: "Disque classique",   img: I("music_disc_wait.png") },
+      { name: "Disque – Otherside",   unit: 80, lot: "Rare – grottes",     img: I("music_disc_otherside.png") },
+      { name: "Disque – Pigstep",     unit: 100,lot: "Rare – Nether",      img: I("music_disc_pigstep.png") },
+      { name: "Disque – 5",           unit: 120,lot: "Très rare – fragments", img: I("music_disc_5.png") },
+      // === DISQUES 1.20+ ===
+      { name: "Disque – Relic",       unit: 100,lot: "Rare – fouilles 1.20", img: I("music_disc_relic.png"), tag:"1.20" },
+      // === DISQUES 1.21 ===
+      { name: "Disque – Creator",     unit: 100,lot: "Nouveau – 1.21",     img: I("music_disc_creator.png"), tag:"🆕 1.21" },
+      { name: "Disque – Creator (Music Box)", unit: 100, lot: "Nouveau – 1.21", img: I("music_disc_creator_music_box.png"), tag:"🆕 1.21" },
+      { name: "Disque – Precipice",   unit: 120,lot: "Rare – 1.21",        img: I("music_disc_precipice.png"), tag:"🆕 1.21" },
+    ]
   }
 };
 
@@ -604,25 +715,72 @@ const THEMES_DATA = {
 // STATE
 // ============================================================
 let currentTheme = 'overworld';
+let searchQuery = '';
 const cart = [];
 
 // ============================================================
-// RENDER CATALOG
+// RENDER CATALOG (normal ou search)
 // ============================================================
 function renderCatalog() {
-  const data = THEMES_DATA[currentTheme];
   const catalogEl = document.getElementById('catalog');
-  catalogEl.innerHTML = data.items.map((item, idx) => `
+  const infoEl = document.getElementById('search-results-info');
+
+  if (searchQuery.trim().length >= 2) {
+    // Mode recherche : parcourir TOUS les thèmes
+    const q = searchQuery.trim().toLowerCase();
+    let results = [];
+    for (const [themeKey, themeData] of Object.entries(THEMES_DATA)) {
+      themeData.items.forEach((item, idx) => {
+        if (item.name.toLowerCase().includes(q)) {
+          results.push({ themeKey, themeLabel: themeData.label, item, idx });
+        }
+      });
+    }
+    infoEl.style.display = 'block';
+    infoEl.textContent = results.length > 0
+      ? `🔍 ${results.length} résultat${results.length > 1 ? 's' : ''} pour "${searchQuery.trim()}"`
+      : '';
+
+    if (results.length === 0) {
+      catalogEl.innerHTML = `
+        <div class="no-results">
+          <div class="icon">🔍</div>
+          <p>Aucun article trouvé pour "<strong>${searchQuery.trim()}</strong>"</p>
+        </div>`;
+      return;
+    }
+
+    catalogEl.innerHTML = results.map(({ themeKey, themeLabel, item, idx }) =>
+      cardHTML(themeKey, idx, item, themeLabel)
+    ).join('');
+
+  } else {
+    // Mode normal
+    infoEl.style.display = 'none';
+    const data = THEMES_DATA[currentTheme];
+    catalogEl.innerHTML = data.items.map((item, idx) =>
+      cardHTML(currentTheme, idx, item, null)
+    ).join('');
+  }
+}
+
+function cardHTML(themeKey, idx, item, themeLabel) {
+  const tagHtml = themeLabel
+    ? `<span class="card-theme-tag">${themeLabel}</span>`
+    : (item.tag ? `<span class="card-theme-tag">${item.tag}</span>` : '');
+
+  return `
     <article class="card">
       <div class="card-img">
         <img
           src="${item.img}"
           alt="${item.name}"
-          onerror="this.src='https://mc-heads.net/block/${encodeURIComponent(item.name)}'; this.onerror=function(){this.style.display='none'; this.nextElementSibling.style.display='grid';};"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
         />
         <div class="placeholder-img" style="display:none">${item.name.split(' ').slice(0,2).join('\n')}</div>
       </div>
       <div class="card-body">
+        ${tagHtml}
         <div class="item-name">${item.name}</div>
         <div class="price-row">
           ${item.unit !== null && item.unit !== undefined
@@ -632,31 +790,67 @@ function renderCatalog() {
           ${item.lot ? `<span class="price-lot">${item.lot}</span>` : ''}
         </div>
         <div class="qty-row">
-          <input class="qty-input" type="number" min="1" value="1" id="qty_${currentTheme}_${idx}" />
-          <button class="btn btn-primary add-btn" onclick="addToCart('${currentTheme}',${idx})">+ Ajouter</button>
+          <input class="qty-input" type="number" min="1" value="1" id="qty_${themeKey}_${idx}" />
+          <button class="btn btn-primary add-btn" onclick="addToCart('${themeKey}',${idx})">+ Ajouter</button>
         </div>
       </div>
-    </article>
-  `).join('');
+    </article>`;
 }
 
 function setTheme(theme) {
-  // Remove old theme class
   document.body.className = 't-' + theme;
   currentTheme = theme;
 
-  // Update tabs
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.theme === theme);
   });
 
-  // Update hero
   const data = THEMES_DATA[theme];
   document.getElementById('theme-title').textContent = data.label;
   document.getElementById('theme-desc').textContent = data.desc;
 
+  // Clear search when switching tab
+  if (searchQuery) {
+    document.getElementById('search-input').value = '';
+    searchQuery = '';
+    document.getElementById('search-clear').classList.remove('visible');
+  }
+
   renderCatalog();
 }
+
+// ============================================================
+// SEARCH
+// ============================================================
+const searchInput = document.getElementById('search-input');
+const searchClear = document.getElementById('search-clear');
+
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value;
+  searchClear.classList.toggle('visible', searchQuery.length > 0);
+
+  // When searching, show all results across themes
+  if (searchQuery.trim().length >= 2) {
+    document.getElementById('theme-title').textContent = '🔍 Recherche';
+    document.getElementById('theme-desc').textContent = `Résultats dans toutes les catégories`;
+    document.body.className = 't-search';
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  } else if (searchQuery.length === 0) {
+    // Restore current theme
+    setTheme(currentTheme);
+    return;
+  }
+
+  renderCatalog();
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  searchClear.classList.remove('visible');
+  setTheme(currentTheme);
+  searchInput.focus();
+});
 
 // ============================================================
 // CART
@@ -672,7 +866,6 @@ function addToCart(theme, idx) {
 
   updateBadge();
 
-  // Feedback animation
   const btn = qtyEl.nextElementSibling;
   btn.textContent = '✓ Ajouté !';
   btn.style.background = '#2ecc71';
